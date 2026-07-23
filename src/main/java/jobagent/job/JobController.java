@@ -1,5 +1,9 @@
 package jobagent.job;
 
+import jobagent.job.dto.CreateJobRequest;
+import jobagent.job.dto.JobResponse;
+import jobagent.job.dto.UpdateJobStatusRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,23 +16,32 @@ public class JobController {
 
     private final JobService jobService;
 
-    public JobController(JobService jobService) {
-        this.jobService = jobService;
+    public JobController(
+            JobService jobService) {
+
+        this.jobService =
+                jobService;
     }
 
     @PostMapping
-    public ResponseEntity<Job> createJob(
-            @RequestBody Job job) {
-
-        Job savedJob = jobService.createJob(job);
+    public ResponseEntity<JobResponse>
+    createJob(
+            @Valid
+            @RequestBody
+            CreateJobRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(savedJob);
+                .body(
+                        jobService.createJob(
+                                request
+                        )
+                );
     }
 
     @GetMapping
-    public ResponseEntity<List<Job>> getAllJobs() {
+    public ResponseEntity<List<JobResponse>>
+    getAllJobs() {
 
         return ResponseEntity.ok(
                 jobService.getAllJobs()
@@ -36,11 +49,40 @@ public class JobController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Job> getJob(
+    public ResponseEntity<JobResponse>
+    getJob(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
                 jobService.getJobById(id)
         );
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<JobResponse>
+    updateStatus(
+            @PathVariable Long id,
+
+            @Valid
+            @RequestBody
+            UpdateJobStatusRequest request) {
+
+        return ResponseEntity.ok(
+                jobService.updateStatus(
+                        id,
+                        request
+                )
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void>
+    deleteJob(
+            @PathVariable Long id) {
+
+        jobService.deleteJob(id);
+
+        return ResponseEntity.noContent()
+                .build();
     }
 }
